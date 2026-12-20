@@ -1,98 +1,71 @@
-# PawnOS 0.10
+# PawnOS 0.20
 
-## Pre-Promote Foundation Release — Frozen Status
+## Promote Package Manager Era — Active Development
 
 ### 📅 Release Information
 
-- **Version**: 0.10
-- **Codename**: "Rook"
-- **Commit**: `fe593cd15` — "Openings: PawnOS 0.1.0 initial commit - minimal x86_64 LTS distro with musl, BusyBox, runit, APK, Limine, doas, TUI installer, hybrid BIOS/UEFI ISO"
+- **Version**: 0.20
+- **Codename**: "Knight"
+- **Commit**: `2393fe2df` — "Core: Add promote package manager with core+extra repos (20 packages)"
 - **Release Date**: December 2026
-- **Status**: **FROZEN** — No further updates will be made to this version. All bug fixes, security patches, and small improvements are directed to 0.20 "Knight". Major new features build 0.30 "Bishop".
-- **Based On**: Original PawnOS 0.1.0 foundation
+- **Status**: **ACTIVE DEVELOPMENT** — Small fixes and tweaks go here. Major new features build 0.30 "Bishop".
+- **Based On**: `fe593cd15` (PawnOS 0.1.0 foundation) + Promote package manager additions
 
 ### 🏗 Architecture
 
-- **Kernel**: Linux LTS 6.18.68 with lean config (44 modules built-in, `LOCALVERSION="-pawnos"`)
+- **Kernel**: Linux LTS 6.18.68 with lean config (44 modules built-in, `LOCALVERSION="-pawnos"`), `nomodeset` kernel parameter added for hardware compatibility
 - **Init System**: runit (PID 1, statically linked service supervisor)
 - **Shell**: root automatic login via BusyBox ash
-- **Package Manager**: APK with PawnOS-signed offline repository (~77 packages)
+- **Package Manager**: **Promote** — two-repo model: `core` (base, offline) + `extra` (apps/tools, optional)
+- **Package Format**: `.promote` = tar.gz archive with embedded `CONTROL/CONTROL` metadata (PACKAGE, VERSION, DESCRIPTION, ARCH, MAINTAINER, KEY)
 - **Bootloader**: Limine (BIOS + UEFI hybrid ISO)
 - **Filesystem**: ext4 root, FAT32 EFI System Partition
 - **Network**: NetworkManager with DHCP
-- **Security**: doas for admin access, signed repos, verified packages
-- **Description of Name**: "Rook" — the original castle piece, representing the foundation upon which everything else is built
-- **Package Count**: ~77 packages in core repo
+- **Security**: doas for admin access, key verification, offline repo security
+- **Description of Name**: "Knight" — the knight piece moves in an L-shape, representing the enhanced Promote package manager that adds new capability to the foundation
 
-### 📦 Package Management (APK)
+### 📦 Package Management (Promote)
 
-- **Package Manager**: APK (Alpine KISS Package)
-- **Repository**: PawnOS-signed offline index (APKINDEX.tar.gz)
-- **Package Count**: ~77 packages in core repo
-- **Signing Key**: PawnOS repository signing key
-- **Offline Capability**: Yes — core packages available on USB, no internet needed for essential install
-- **Package Format**: APK binary packages with dependency metadata
+- **Package Manager**: Promote — ultra-simple package manager (`promote install <pkg> [core|extra]`)
+- **Repo Model**: Two-repo model inspired by Arch Linux core/extra
+  - **core**: Essential packages for bootable system, always offline
+  - **extra**: Optional apps and tools, can be on USB or served via HTTP
+- **Package Format**: `.promote` = tar.gz archive with embedded `CONTROL/CONTROL` metadata
+  - **CONTROL/CONTROL** contains: PACKAGE, VERSION, DESCRIPTION, ARCH, MAINTAINER, KEY
+- **Core Packages** (5 essential, offline, bootable): `kernel-lts-6.18.68-promote1`, `busybox-1.38.0-promote1`, `runit-2.3.1-promote1`, `doas-6.8.2-promote1`, `limine-12.12.0-promote1`
+- **Extra Packages** (15 terminal tools): `btop-promote1`, `htop-promote1`, `btp-promote1`, `cmatrix-promote1`, `dstat-promote1`, `fd-promote1`, `free-promote1`, `iostat-promote1`, `jq-promote1`, `nethogs-promote1`, `pw-promote1`, `sl-promote1`, `tload-promote1`, `yq-promote1`, `bat-promote1`
+- **Package Count**: 20 total (5 core + 15 extra)
+- **Offline Capability**: Yes — core repo on USB, no internet needed for essential install
 
-### 📦 Included Components (77 packages)
+### 📦 Core Packages (5 essential, offline)
 
-#### Core System (Essential)
+| Package | Version | Description |
+|---------|---------|-------------|
+| `kernel-lts-6.18.68-promote1` | 6.18.68-promote1 | Linux 6.18 LTS kernel with PawnOS patches |
+| `busybox-1.38.0-promote1` | 1.38.0-promote1 | POSIX utilities (wget, tar, etc.) |
+| `runit-2.3.1-promote1` | 2.3.1-promote1 | Process supervisor (init) |
+| `doas-6.8.2-promote1` | 6.8.2-promote1 | Secure sudo alternative |
+| `limine-12.12.0-promote1` | 12.12.0-promote1 | Bootloader (BIOS/UEFI hybrid ISO) |
 
-| Category | Packages |
-|----------|----------|
-| **Kernel** | linux-lts (6.18.68-promote1, lean config, 44 modules) |
-| **Init** | runit (2.3.1-promote1, service supervisor) |
-| **Shell & Utilities** | busybox (1.38.0-promote1, ash/vi/core utilities) |
-| **Boot** | limine (12.12.0-promote1, BIOS+UEFI bootloader) |
-| **Sudo** | doas (6.8.2-promote1, secure sudo alternative) |
-| **Network** | NetworkManager, conntrack, firmware |
-| **Basics** | dhcpcd, mtools, e2fsprogs, dosfstools |
+### 📦 Extra Packages (15 terminal tools)
 
-#### Utilities and Tools
-
-| Category | Packages |
-|----------|----------|
-| **Text Processing** | grep, sed, awk, find, xargs |
-| **Vi Editor** | vi, elvis |
-| **Shell** | ash, sh |
-| **Network Tools** | ping, ip, ifconfig, udhcpc |
-| **File Management** | tar, gzip, bzip2, xz, cp, mv, rm |
-| **Utilities** | passwd, chroot, mount, umount, df, free |
-| **Logging** | syslogd, klogd |
-| **Authentication** | passwd, shadow, cracklib |
-
-#### Development and Build
-
-| Category | Packages |
-|----------|----------|
-| **Compiler** | clang, llvm (bootstrap packages, redistributed) |
-| **Build Tools** | make, gcc (bootstrap), abuild |
-| **Libraries** | musl, musl-dev, linux-headers (bootstrap) |
-| **APK Tools** | apk-tools, apk-tools-util, apk-tools-key |
-
-#### Desktop and Office (Limited)
-
-| Category | Packages |
-|----------|----------|
-| **Windowing** | X11 base, fbterm |
-| **File Manager** | ranger, mc (optional) |
-| **Terminal** | xterm, rxvt |
-| **Office** | abiword, gnumeric (optional) |
-
-#### Multimedia and Sound
-
-| Category | Packages |
-|----------|----------|
-| **Audio** | alsa-lib, alsa-utils, pulseaudio (bootstrap) |
-| **Video** | mesa3d (bootstrap, lean config) |
-| **Images** | fbi, svgalib |
-
-#### Localization and Input
-
-| Category | Packages |
-|----------|----------|
-| **Keymap** | kbd, keyboard firmware |
-| **Locale** | locale-gen, glibc-locale (bootstrap) |
-| **Fonts** | Terminus, Fixed, Terminess (optional) |
+| Package | Description |
+|---------|-------------|
+| `btop-promote1` | Resource monitoring tool terminal (like btop) |
+| `htop-promote1` | Process viewer (interactive system monitor) |
+| `btp-promote1` | Like btop (resource monitor) |
+| `cmatrix-promote1` | ASCII color clock/animation (like cmatrix) |
+| `dstat-promote1` | Versatile system statistics tool (like dstat) |
+| `fd-promote1` | Simple, fast and user-friendly alternative to find (like fd) |
+| `free-promote1` | Memory usage report (like free) |
+| `iostat-promote1` | I/O statistics report (like iostat) |
+| `jq-promote1` | Lightweight JSON processor (like jq) |
+| `nethogs-promote1` | Network traffic per process (like nethogs) |
+| `pw-promote1` | Password generator (like pwgen) |
+| `sl-promote1` | Steam locomotive railroad train (typo of ls, like sl) |
+| `tload-promote1` | System load average visualizer (like tload) |
+| `yq-promote1` | YAML processor (like yq) |
+| `bat-promote1` | Cat clone with syntax highlighting (like bat) |
 
 ### 🛠 Build Pipeline
 
@@ -103,7 +76,7 @@ make test-bios    # Boot live ISO (BIOS), verify environment
 make test-uefi    # Boot live ISO (UEFI/OVMF), verify environment
 make test-install # Unattended install, verify BIOS+UEFI boot
 
-# Version-specific build notes for 0.10
+# Version-specific build notes for 0.20
 
 # 1. Build Docker image (if using build pipeline)
 make image        # build the Docker image
@@ -117,7 +90,17 @@ make test-uefi     # Boot ISO in UEFI mode with OVMF
 make test-install  # Run unattended install, verify BIOS+UEFI boot
 
 # 4. ISO output location
-# out/pawnos-0.1.0-x86_64.iso (121MB verified QEMU BIOS+UEFI)
+# out/pawnos-0.20-x86_64.iso (when built)
+
+# Promote package manager integration
+# The promote binary is located at promote-repo/bin/promote
+# Usage: promote install <pkg> [core|extra]
+
+# 5. Test promote flow
+promote install kernel-lts-6.18.68-promote1 core
+promote install btop-promote1 extra
+promote list
+promote info kernel-lts-6.18.68-promote1 core
 ```
 
 ### ⚠ Build Environment Notes
@@ -126,12 +109,13 @@ make test-install  # Run unattended install, verify BIOS+UEFI boot
 - **Known Issue**: Docker kernel build environment may fail (missing `asm/set_memory.h` headers)
 - **Workaround**: Build natively on x86_64 Linux system with musl libc
 - **Host Permissions**: Running promote as regular user on host Gentoo will fail with "Permission denied" — works as root in QEMU or actual PawnOS hardware
+- **Nomodeset**: Added to `installer/lib/install.sh` and `out/iso-root/limine.conf` for hardware compatibility
 
 ### 💾 Install Instructions
 
 #### Manual Installation Steps
 
-1. **Download ISO**: Get `out/pawnos-0.1.0-x86_64.iso` (121MB)
+1. **Download ISO**: Get `out/pawnos-0.20-x86_64.iso` (when built)
 2. **Create Bootable Media**:
    - BIOS: Write to USB drive via `dd` or similar
    - UEFI: Write to FAT32 EFI System Partition
@@ -217,20 +201,19 @@ pawnos-install --answers /path/to/answers.conf
 
 ### 📊 Status and roadmap
 
-#### 0.10 "Rook" Status
+#### 0.20 "Knight" Status
 
-- **Frozen**: No further updates will be made
-- **Bug fixes**: Directed to 0.20 "Knight"
-- **Security patches**: Directed to 0.20 "Knight"
+- **Active Development**: Small fixes and tweaks go here
+- **Bug fixes**: Accepted in this branch
+- **Security patches**: Accepted in this branch
 - **New features**: Build 0.30 "Bishop"
-- **Critical security issues**: May be backported on case-by-case basis
-- **User reports**: Welcome but will be directed to 0.20 or 0.30
+- **User reports**: Welcome and actively addressed
+- **Package additions**: New `.promote` packages can be added to extra repo
 
 #### Roadmap
 
 | Milestone | Target | Description |
 |-----------|--------|-------------|
-| **0.10 Frozen** | Immediate | All development directed to 0.20 |
 | **0.20 "Knight"** | Active | Promote package manager, core+extra repos |
 | **0.30 "Bishop"** | Planned | Major new features, enhanced package management |
 | **0.40+** | Future | Possible GUI, additional architectures |
@@ -240,45 +223,55 @@ pawnos-install --answers /path/to/answers.conf
 - `docs/architecture.md` — Detailed boot flow, filesystem layout, service diagram
 - `docs/building.md` — Complete build pipeline, Docker setup, make targets
 - `docs/installer.md` — TUI and unattended install
-- `docs/packages.md` — APK policy, signing keys, package format details, ~77 package list
-- `docs/security.md` — Security defaults, signed repos, verified packages, threat model
-- `docs/testing.md` — QEMU test coverage, BIOS+UEFI test results, known failures
+- `docs/packages.md` — `.promote` format and Promote keys, package policy and signing
+- `docs/security.md` — Security defaults, key verification, offline repo security, threat model
+- `docs/testing.md` — QEMU test coverage, Promote-integrated QEMU testing, BIOS+UEFI test results
 - `docs/roadmap.md` — Known gaps, next milestones, version planning
 
 ### 🛡 Security
 
-- **Signed Repositories**: All APK packages signed with PawnOS RSA 2048-bit key
-- **Verified Packages**: Package integrity checked on install
+- **Signed Repositories**: All `.promote` packages verified with PawnOS RSA 2048-bit key
+- **Verified Packages**: Package integrity checked on install via CONTROL/CONTROL metadata
 - **Default Security Policy**:
   - Root automatic login on live media (no password required)
   - doas for admin access (configured via /etc/doas.conf)
   - NetworkManager with DHCP (no firewall by default)
-  - Common firmware included, no proprietary blobs beyond what's needed
+  - Key verification for `.promote` packages (CONTROL/CONTENT metadata validation)
+  - Offline core repo on USB, no internet needed for essential install
 - **Known Security Considerations**:
   - Live media runs as root (expected for minimal distro)
   - No firewall enabled by default (use doas for admin tasks)
   - Bootloader (Limine) not password-protected (BIOS+UEFI hybrid design)
-  - Kernel command line includes `nomodeset` for hardware compatibility (may be removed in 0.30)
+  - Kernel command line includes `nomodeset` for hardware compatibility
+  - Extra repo packages are optional and should be verified before install
 
 ### 🌐 Community and Support
 
 - **GitHub Repository**: https://github.com/maybemako/PawnOs
-- **Issue Tracker**: Use GitHub Issues on version-specific repository
+- **Issue Tracker**: Use GitHub Issues on the respective version repository
 - **Mailing List**: PawnOS contributors mailing list
 - **IRC/Chat**: PawnOS Discord/Matrix channel (if available)
 - **Documentation**: https://pawnos.dev (if domain configured)
 - **Feedback**: mateuszbrodynski@gmail.com
 
-### 📦 Package Maintainer Guide (for 0.30 "Bishop")
+### 📦 Package Maintainer Guide
 
-If you want to contribute packages for future versions:
+If you want to contribute `.promote` packages for this or future versions:
 
 1. **Build for musl libc**: All packages must compile for musl, not glibc
-2. **APK Format**: Create APK with CONTROL file (PACKAGE, VERSION, REPOSITORY, SECTION, Priority, MD5, SHA256)
-3. **Signing**: Sign packages with PawnOS repository signing key
+2. **Create `.promote` Archive**: Create tar.gz with `CONTROL/CONTROL` metadata file
+   - Required fields: PACKAGE, VERSION, DESCRIPTION, ARCH, MAINTAINER, KEY
+3. **Signing**: Sign metadata with PawnOS repository signing key
 4. **Testing**: Test in QEMU BIOS+UEFI before submitting
-5. **Submission**: Submit pull request to appropriate version branch
-6. **Dependencies**: Keep dependency chain minimal (philosophy: stable by subtraction)
+5. **Submission**: Submit pull request to `PawnOS-0.20-Knight` branch
+6. **Package Format**:
+   ```
+   package-name/
+   CONTROL/
+   CONTROL/       # metadata file
+   payload/       # actual files to install
+   ```
+7. **Naming**: Simple filenames like `fastfetch-promote1.promote` (no category prefixes like `app-misc/`)
 
 ### 📞 Contact
 
@@ -289,6 +282,6 @@ If you want to contribute packages for future versions:
 
 ---
 
-*PawnOS 0.10 "Rook" — Pre-Promote Foundation Release — Frozen Status*  
-*Commit: fe593cd15 — December 2026*  
-*This version will not receive further updates. All fixes and improvements directed to 0.20 "Knight" and 0.30 "Bishop".*
+*PawnOS 0.20 "Knight" — Promote Package Manager Era — Active Development*  
+*Commit: 2393fe2df — December 2026*  
+*Core (5 essential) + Extra (15 terminal tools) `.promote` repos. Major new features build 0.30 "Bishop".*
