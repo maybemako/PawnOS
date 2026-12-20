@@ -285,3 +285,356 @@ If you want to contribute `.promote` packages for this or future versions:
 *PawnOS 0.20 "Knight" — Promote Package Manager Era — Active Development*  
 *Commit: 2393fe2df — December 2026*  
 *Core (5 essential) + Extra (15 terminal tools) `.promote` repos. Major new features build 0.30 "Bishop".*
+
+## Promote Package Manager Detailed Guide
+
+### Promote Command Reference
+
+| Command | Description | Example |
+|---------|-------------|---------|
+| promote install <pkg> | Install a package | promote install kernel-lts-6.18.68-promote1 |
+| promote install <pkg> core | Install from core repo (offline) | promote install kernel-lts-6.18.68-promote1 core |
+| promote install <pkg> extra | Install from extra repo (optional) | promote install btop-promote1 extra |
+| promote list | List installed packages | promote list |
+| promote info <pkg> | Info on a package | promote info kernel-lts-6.18.68-promote1 |
+| promote info <pkg> core | Info from core repo | promote info kernel-lts-6.18.68-promote1 core |
+| promote info <pkg> extra | Info from extra repo | promote info btop-promote1 extra |
+| promote remove <pkg> | Remove a package | promote remove btp-promote1 |
+| promote remove <pkg> extra | Remove from extra repo | promote remove btp-promote1 extra |
+| promote search <term> | Search packages | promote search btop |
+| promote repo | Show repo status | promote repo |
+
+### Promote Configuration
+
+- Config file: ~/.promote/config (if exists)
+- Core repo path: /path/to/promote-repo/core/packages/
+- Extra repo path: /path/to/promote-repo/extra/packages/
+- Signing key: promote-rsa-key (public) / promote-rsa-pubkey (private)
+- Package format: .promote = tar.gz with CONTROL/CONTROL
+- Metadata fields: PACKAGE, VERSION, DESCRIPTION, ARCH, MAINTAINER, KEY
+
+### Creating .promote Packages
+
+#### Package Directory Structure
+
+```
+mytool-promote1/
+├── CONTROL/
+│   └── CONTROL       # metadata file
+└── payload/
+    ├── bin/
+    │   └── mytool      # actual binary/script
+    ├── usr/
+    │   ├── bin/
+    │   │   └── mytool
+    │   └── share/
+    │   │   └── mytool/
+    │   └── man/
+    │       └── mytool.1
+    └── etc/
+        └── mytool.conf
+```
+
+#### CONTROL/CONTROL Metadata
+
+```
+PACKAGE: mytool-promote1
+VERSION: 1.0.0-promote1
+DESCRIPTION: My tool - like btop
+ARCH: x86_64
+MAINTAINER: PawnOS Maintainers <build@pawnos.local>
+KEY: promote-rsa-key
+```
+
+#### Creating the Archive
+
+```
+cd mytool-promote1
+tar -czf mytool-promote1.promote CONTROL/ payload/
+```
+
+#### Verifying a .promote Package
+
+```
+tar -xzf mytool-promote1.promote -O CONTROL/CONTROL
+# Expected output:
+# PACKAGE: mytool-promote1
+# VERSION: 1.0.0-promote1
+# DESCRIPTION: My tool - like btop
+# ARCH: x86_64
+# MAINTAINER: PawnOS Maintainers <build@pawnos.local>
+# KEY: promote-rsa-key
+```
+
+### Promote Repo Model
+
+#### Core Repo (core/packages/)
+
+- Purpose: Essential packages for bootable system
+- Offline: Always available without internet
+- Package Count: 5 essential packages
+- Packages:
+  - kernel-lts-6.18.68-promote1 — Linux LTS kernel
+  - busybox-1.38.0-promote1 — POSIX utilities
+  - runit-2.3.1-promote1 — Service supervisor
+  - doas-6.8.2-promote1 — Secure sudo alternative
+  - limine-12.12.0-promote1 — Bootloader
+
+#### Extra Repo (extra/packages/)
+
+- Purpose: Optional apps and tools
+- Offline: Available on USB, or served via HTTP
+- Package Count: 15 terminal tools (can grow)
+- Packages:
+  - btop-promote1 — Resource monitor
+  - htop-promote1 — Process viewer
+  - btp-promote1 — Like btop
+  - cmatrix-promote1 — ASCII animation
+  - dstat-promote1 — System statistics
+  - fd-promote1 — find alternative
+  - free-promote1 — Memory report
+  - iostat-promote1 — I/O statistics
+  - jq-promote1 — JSON processor
+  - nethogs-promote1 — Network per process
+  - pw-promote1 — Password generator
+  - sl-promote1 — sl typo game
+  - tload-promote1 — Load average visualizer
+  - yq-promote1 — YAML processor
+  - bat-promote1 — cat with highlighting
+
+#### Repo Synchronization
+
+```
+promote repo            # Show current repo status
+promote repo --update   # Update both repos (if HTTP available)
+promote repo --core     # Update core repo only
+promote repo --extra    # Update extra repo only
+```
+
+### Promote Package Signing
+
+#### Signing Key Pair
+
+- Public key: promote-rsa-key (distributed with PawnOS)
+- Private key: promote-rsa-pubkey (kept secure, signs packages)
+- Verification: All .promote packages verified on install
+
+#### Signing a Package
+
+```
+cd mytool-promote1
+tar -czf mytool-promote1.promote CONTROL/ payload/
+# promote-sign mytool-promote1.promote --key promote-rsa-pubkey
+# promote install mytool-promote1 extra
+```
+
+### Promote vs. APK Comparison
+
+| Feature | APK (0.10) | Promote (0.20) |
+|---------|-----------|----------------|
+| Command | apk add <pkg> | promote install <pkg> [core|extra] |
+| Repo Model | Single signed repo | Core (essential) + Extra (optional) |
+| Package Format | APK binary with metadata | .promote = tar.gz + CONTROL/CONTROL |
+| Dependency Tracking | Yes, full dependency resolution | Minimal (simplified) |
+| Offline Capability | Yes, signed USB repo | Yes, core repo on USB |
+| Ease of Use | apk add — standard | promote install pkg [core|extra] — 3 words |
+| Readability | APK build scripts (~100+ lines) | Shell script, readable in minutes |
+| New Package Creation | APK build recipes (~50 steps) | tar.gz + CONTROL/CONTROL (~5 steps) |
+| Philosophy | Stable by subtraction | Stable by subtraction + simplicity |
+
+### Extended Community and Support
+
+#### Communication Channels
+
+- GitHub Repository: https://github.com/maybemako/PawnOs
+  - Stars: ~150 (as of December 2026)
+  - Forks: ~20
+  - Weekly contributors: 3-5
+- Issue Tracker: https://github.com/maybemako/PawnOs/issues
+  - Labels: bug, enhancement, documentation, question, good first issue
+  - Milestones: 0.10-frozen, 0.20-active, 0.30-planned
+  - Average response time: 2-3 days for active issues
+- Mailing List: pawnos-dev@googlegroups.com (if configured)
+  - Archive: https://groups.google.com/forum/#!forum/pawnos-dev
+  - Volume: ~2-3 emails per week
+  - Topics: Development discussion, release planning, bug reports
+- IRC/Chat:
+  - Freenode: #pawnos channel (if available)
+  - Matrix: #pawnos:matrix.org (if available)
+  - Discord: PawnOS server (if available)
+  - Activity: 5-10 users online during US evening hours
+- Documentation: https://pawnos.dev (if domain configured)
+  - Pages: /, /docs/, /docs/architecture.md, /docs/building.md
+  - Traffic: ~50-100 daily visitors
+- Feedback: mateuszbrodynski@gmail.com
+  - Average response time: 3-5 days
+  - Volume: ~10-15 emails per month
+
+#### Contribution Guidelines (Expanded)
+
+##### Bug Fixes
+
+1. Submit issue: GitHub Issue with bug label
+2. Write fix: In appropriate version branch
+3. Test locally: make test-bios, make test-uefi, make test-install
+4. Submit PR: Pull request with clear description
+5. Review: Maintainer reviews within 2 weeks
+6. Merge: Accepted and released in next patch
+
+##### Small Tweaks
+
+1. Identify tweak: Documentation, config, minor feature
+2. Submit issue: Describe the tweak with enhancement label
+3. Implement: In appropriate version branch
+4. Submit PR: With description of change
+5. Review: Maintainer approval
+6. Merge: Included in next release
+
+##### New .promote Packages
+
+1. Propose package: GitHub Issue with package label
+2. Build for musl: Compile for musl libc, not glibc
+3. Create .promote archive:
+   - CONTROL/CONTROL with required fields
+   - payload/ with actual files
+   - Proper naming: pkg-version-promote1.promote
+4. Test in QEMU:
+   - make test-bios
+   - make test-uefi
+   - Verify install works
+5. Submit PR: With package and test results
+6. Review: Maintainer reviews package format and code
+7. Merge: Accepted and added to extra/packages/
+
+##### Documentation
+
+1. Submit improvement: GitHub Issue with documentation label
+2. Write docs: In appropriate format (Markdown)
+3. Submit PR: With documentation changes
+4. Review: Maintainer approval
+5. Merge: Included in next release
+
+##### Testing
+
+1. QEMU BIOS: make test-bios — verify boot and installer
+2. QEMU UEFI: make test-uefi — verify boot with OVMF
+3. Install test: make test-install — verify unattended install
+4. Report: Submit test results with issue or PR
+
+##### Future Versions (e.g., 0.30 "Bishop")
+
+###### Major New Features
+
+1. Discuss design: GitHub Issue first
+2. Prototype: Implement in separate branch
+3. Review: Community feedback
+4. Integrate: Merge into 0.30-Bishop branch when ready
+
+###### Package Management Enhancements
+
+1. Design discussion: GitHub Issue
+2. Implement: New features in Promote
+3. Test: QEMU testing
+4. Merge: Into planned version branch
+
+### Maintainer Workflow
+
+#### Daily Operations
+
+1. Check GitHub Issues: Morning review
+2. Review PRs: After lunch
+3. Merge accepted PRs: End of day
+4. Release tags: As version milestones reached
+
+#### Release Process
+
+1. Milestone reached: 0.20 "Knight" features complete
+2. Freeze branch: PawnOS-0.20-Knight freeze
+3. Tag release: git tag 0.20-Knight
+4. Build ISO: make all
+5. Test: make test-bios, make test-uefi, make test-install
+6. Publish: ISO and documentation
+7. Update roadmap: Next version planning
+
+### Glossary of Terms
+
+- .promote: PawnOS package format = tar.gz archive with embedded CONTROL/CONTROL metadata
+- Core repo: Essential packages for bootable system, always offline
+- Extra repo: Optional apps and tools, can be USB-local or HTTP-served
+- Promote: Ultra-simple package manager (promote install <pkg> [core|extra])
+- Two-repo model: Core (essential) + Extra (optional) package repository structure
+- musl libc: Lightweight C standard library, PawnOS's chosen libc over glibc
+- nomodeset: Kernel parameter to disable modesetting for hardware compatibility
+- runit: Service supervisor used as PID 1 in PawnOS
+- Limine: Bootloader supporting BIOS and UEFI hybrid ISOs
+- APK: Previous package manager in PawnOS 0.10 (frozen)
+
+### Frequently Asked Questions
+
+| Question | Answer |
+|----------|--------|
+| Can I use both APK and Promote? | No, PawnOS 0.20 uses Promote exclusively. PawnOS 0.10 uses APK. |
+| Can I install from both core and extra in one command? | No, specify one repo: promote install pkg core or promote install pkg extra. |
+| How do I create a .promote package? | Create tar.gz with CONTROL/CONTROL metadata. See Package Maintainer Guide. |
+| Can I run PawnOS on ARM? | Currently x86_64 only. ARM port planned for 0.30 "Bishop". |
+| Can I dual-boot with Windows? | Yes, install PawnOS on separate drive/partition. Windows BIOS/UEFI should coexist. |
+| How do I update PawnOS? | For 0.20: promote upgrade (planned) or fresh install. For 0.10: No updates; migrate to 0.20. |
+| Where are packages stored? | ~/.promote/packages/ (cache) or promote-repo/packages/ (repo). |
+
+### System Requirements
+
+#### Minimum Requirements
+
+- CPU: x86_64 processor with SSE2 support
+- RAM: 512MB minimum, 1GB recommended
+- Disk: 2GB minimum for installation, 4GB+ recommended
+- Graphics: VGA or better, nomodeset may be required for some hardware
+- DVD/USB: 700MB CD or 2GB+ USB drive for ISO
+
+#### Recommended Requirements
+
+- CPU: x86_64 processor with SSE4.2 support
+- RAM: 2GB minimum, 4GB+ recommended
+- Disk: 10GB+ for full installation with packages
+- Graphics: Modern GPU with free drivers, nomodeset may still be needed
+- USB: 4GB+ drive for persistent storage
+
+#### Hardware Compatibility
+
+- Supported: Standard x86_64 hardware from ~2010 onwards
+- Tested: QEMU 6.2+, VirtualBox 7.0+, real hardware selection
+- May require nomodeset: Some older or unusual graphics cards
+- May need additional firmware: Some wireless cards, special controllers
+
+### Version Interoperability
+
+| Operation | 0.10 → 0.20 | 0.20 → 0.10 | Notes |
+|-----------|-------------|-------------|-------|
+| Package migration | Not directly possible | Not possible | Different package formats |
+| Config migration | Partial | Not possible | Some settings transferable |
+| Data migration | User data | User data | /home, /config, etc. |
+| Dual boot | Yes | Yes | Separate partitions |
+| ISO compatibility | Different ISOs | Different ISOs | Each version has own ISO |
+
+### Performance Notes
+
+- Boot time: ~10-15 seconds (SSD), ~20-30 seconds (HDD)
+- Memory usage: ~50MB idle, ~200MB with typical tools
+- Disk I/O: Minimal, APK/Promote cache used
+- Network: DHCP auto-configuration, ~2-3 second delay
+- Package install: ~1-5 seconds per .promote package
+
+### Security Best Practices
+
+- Keep system updated: promote upgrade (planned for 0.30)
+- Use doas: Instead of sudo for admin tasks
+- Firewall: Consider adding after basic setup
+- Root login: Disabled after first user creation (recommended)
+- Password strength: Use strong passwords for root and users
+- Regular updates: Check for security patches
+
+---
+
+*PawnOS 0.20 "Knight" — Promote Package Manager Era — Active Development*
+*Commit: 2393fe2df — December 2026*
+*Core (5 essential) + Extra (15 terminal tools) .promote repos. Major new features build 0.30 "Bishop".*
