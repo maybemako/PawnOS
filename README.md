@@ -76,6 +76,8 @@ make test-bios — Boot live ISO (BIOS), verify environment
 make test-uefi — Boot live ISO (UEFI/OVMF), verify environment
 make test-install — Unattended install, verify BIOS+UEFI boot
 make image — Build Docker image (Alpine 3.23)
+make clean — Remove build artifacts
+make distclean — Remove all generated files
 
 Known build environment notes:
 - Docker: May fail with missing asm/set_memory.h headers — use native build
